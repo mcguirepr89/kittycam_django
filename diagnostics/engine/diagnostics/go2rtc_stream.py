@@ -1,5 +1,5 @@
 from diagnostics.engine import DiagnosticResult
-from diagnostics.services.go2rtc import get_stream_status
+from diagnostics.services.go2rtc_stream import get_stream_status
 
 
 SUMMARIES = {
@@ -7,7 +7,7 @@ SUMMARIES = {
         "Stream is healthy.",
 
     "authentication_failed":
-        "go2rtc could not authenticate with the camera.",
+        "go2rtc stream could not authenticate with the camera.",
 
     "camera_unreachable":
         "Camera could not be reached.",
@@ -25,27 +25,27 @@ SUMMARIES = {
         "A producer is present, but there are no consumers.",
 
     "go2rtc_unreachable":
-        "Django could not reach go2rtc.",
+        "Django could not reach go2rtc stream.",
 
     "go2rtc_error":
-        "go2rtc returned an error.",
+        "go2rtc stream returned an error.",
 }
 
 
 def run(camera):
     """
-    Run the go2rtc stream diagnostic.
+    Run the go2rtc_stream stream diagnostic.
     """
 
     result = get_stream_status(camera)
 
     return DiagnosticResult(
-        name="go2rtc",
+        name="go2rtc_stream",
         success=result["success"],
         status=result["status"],
         summary=SUMMARIES.get(
             result["status"],
-            "Unknown go2rtc status.",
+            "Unknown go2rtc stream status.",
         ),
         details=result["message"],
         metadata=result["metadata"],

@@ -6,7 +6,7 @@ def run(browser_reachable):
     Run the browser connectivity diagnostic.
 
     This diagnostic records whether the user's browser was able to
-    reach the go2rtc endpoint.
+    reach the go2rtc_stream endpoint.
 
     Returns:
         DiagnosticResult
@@ -18,12 +18,12 @@ def run(browser_reachable):
             name="browser",
             success=True,
             status="reachable",
-            summary="Browser can reach go2rtc.",
+            summary="Browser can reach go2rtc stream.",
         )
 
     return DiagnosticResult(
         name="browser",
         success=True,
         status="unreachable",
-        summary="Browser cannot reach go2rtc.",
+        summary="Browser cannot reach go2rtc stream.",
     )

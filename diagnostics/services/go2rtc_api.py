@@ -10,7 +10,7 @@ REQUEST_TIMEOUT = 5
 
 def _build_api_url(viewer_url):
     """
-    Convert a viewer URL into the base go2rtc API endpoint.
+    Convert a viewer URL into the base go2rtc_stream API endpoint.
 
     Example:
 
@@ -28,7 +28,7 @@ def _build_api_url(viewer_url):
 
 def check_api(camera):
     """
-    Determine whether Django can reach the configured go2rtc API.
+    Determine whether Django can reach the configured go2rtc_stream API.
     """
 
     api_url = _build_api_url(camera.viewer_url)

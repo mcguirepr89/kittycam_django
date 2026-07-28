@@ -105,7 +105,7 @@ def get_stream_status(camera):
         return service_result(
             success=True,
             status="camera_timeout",
-            message="Timed out waiting for go2rtc.",
+            message="Timed out waiting for go2rtc stream.",
             api_url=api_url,
             producer=False,
             consumer=False,

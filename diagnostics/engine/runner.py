@@ -1,5 +1,5 @@
 from diagnostics.engine.diagnostics import browser
-from diagnostics.engine.diagnostics import go2rtc
+from diagnostics.engine.diagnostics import go2rtc_stream
 from diagnostics.engine.diagnostics import go2rtc_api
 
 
@@ -21,14 +21,14 @@ def run_diagnostics(camera, browser_reachable):
     results.append(browser_result)
 
     #
-    # Can Django reach the configured go2rtc api?
+    # Can Django reach the configured go2rtc_stream api?
     #
     api_result = go2rtc_api.run(camera)
 
     results.append(api_result)
 
     #
-    # If Django cannot reach go2rtc, there is no point
+    # If Django cannot reach go2rtc_stream, there is no point
     # in executing stream diagnostics.
     #
     if api_result.status != "reachable":
@@ -36,7 +36,7 @@ def run_diagnostics(camera, browser_reachable):
         return results
 
     #
-    # If the browser cannot reach go2rtc, we've learned
+    # If the browser cannot reach go2rtc_stream, we've learned
     # something valuable:
     #
     #   Browser ❌
@@ -52,9 +52,9 @@ def run_diagnostics(camera, browser_reachable):
     #
     # Stream diagnostic.
     #
-    go2rtc_result = go2rtc.run(camera)
+    go2rtc_stream_result = go2rtc_stream.run(camera)
 
-    results.append(go2rtc_result)
+    results.append(go2rtc_stream_result)
 
     #
     # Future diagnostics...
