@@ -18,8 +18,11 @@ SUMMARIES = {
     "misconfigured_rtsp_url":
         "The RTSP URL is misconfigured.",
 
-    "no_producers":
-        "No producers are available.",
+    "no_consumers":
+        "No consumers are present.",
+
+    "producer_present_but_no_consumer":
+        "A producer is present, but there are no consumers.",
 
     "go2rtc_unreachable":
         "Django could not reach go2rtc.",
@@ -31,10 +34,7 @@ SUMMARIES = {
 
 def run(camera):
     """
-    Run the go2rtc diagnostic.
-
-    Returns:
-        DiagnosticResult
+    Run the go2rtc stream diagnostic.
     """
 
     result = get_stream_status(camera)
@@ -48,8 +48,5 @@ def run(camera):
             "Unknown go2rtc status.",
         ),
         details=result["message"],
-        metadata={
-            "api_url": result["api_url"],
-            "producer": result["producer"],
-        },
+        metadata=result["metadata"],
     )

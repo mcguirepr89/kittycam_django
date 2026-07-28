@@ -4,8 +4,18 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlparse, urlunparse
 from urllib.request import urlopen
 
+from diagnostics.services import service_result
+
 
 REQUEST_TIMEOUT = 5
+
+
+ERROR_PATTERNS = {
+    "wrong user/pass": "authentication_failed",
+    "no route to host": "camera_unreachable",
+    "i/o timeout": "camera_timeout",
+    "invalid userinfo": "misconfigured_rtsp_url",
+}
 
 
 def _build_api_url(viewer_url):
@@ -36,20 +46,6 @@ def _build_api_url(viewer_url):
     )
 
 
-def _result(api_url, *, success, producer, status, message=None):
-    """
-    Return a consistently structured diagnostics response.
-    """
-
-    return {
-        "success": success,
-        "api_url": api_url,
-        "producer": producer,
-        "status": status,
-        "message": message,
-    }
-
-
 def _classify_text_response(api_url, text):
     """
     Interpret plain-text responses returned by go2rtc.
@@ -57,29 +53,26 @@ def _classify_text_response(api_url, text):
 
     text = text.strip()
 
-    ERROR_PATTERNS = {
-        "wrong user/pass": "authentication_failed",
-        "no route to host": "camera_unreachable",
-        "i/o timeout": "camera_timeout",
-        "invalid userinfo": "misconfigured_rtsp_url",
-    }
-
     for pattern, status in ERROR_PATTERNS.items():
+
         if pattern in text:
-            return _result(
-                api_url,
+
+            return service_result(
                 success=True,
-                producer=False,
                 status=status,
                 message=text,
+                api_url=api_url,
+                producer=False,
+                consumer=False,
             )
 
-    return _result(
-        api_url,
+    return service_result(
         success=True,
-        producer=False,
         status="go2rtc_error",
         message=text,
+        api_url=api_url,
+        producer=False,
+        consumer=False,
     )
 
 
@@ -101,30 +94,36 @@ def get_stream_status(camera):
     except HTTPError as exc:
 
         body = exc.read().decode("utf-8")
-        return _classify_text_response(api_url, body)
+
+        return _classify_text_response(
+            api_url,
+            body,
+        )
 
     except TimeoutError:
 
-        return _result(
-            api_url,
+        return service_result(
             success=True,
-            producer=False,
             status="camera_timeout",
             message="Timed out waiting for go2rtc.",
+            api_url=api_url,
+            producer=False,
+            consumer=False,
         )
 
     except URLError as exc:
 
-        return _result(
-            api_url,
+        return service_result(
             success=False,
-            producer=False,
             status="go2rtc_unreachable",
             message=str(exc),
+            api_url=api_url,
+            producer=False,
+            consumer=False,
         )
 
     #
-    # Try to parse a normal JSON response.
+    # Parse JSON.
     #
     try:
 
@@ -132,25 +131,38 @@ def get_stream_status(camera):
 
     except json.JSONDecodeError:
 
-        return _classify_text_response(api_url, raw_body)
+        return _classify_text_response(
+            api_url,
+            raw_body,
+        )
 
-    #
-    # Successful JSON response.
-    #
     producers = payload.get("producers", [])
+    consumers = payload.get("consumers", [])
+
+    if producers and consumers:
+
+        return service_result(
+            success=True,
+            status="healthy",
+            api_url=api_url,
+            producer=True,
+            consumer=True,
+        )
 
     if producers:
 
-        return _result(
-            api_url,
+        return service_result(
             success=True,
+            status="producer_present_but_no_consumer",
+            api_url=api_url,
             producer=True,
-            status="healthy",
+            consumer=False,
         )
 
-    return _result(
-        api_url,
+    return service_result(
         success=True,
+        status="no_consumers",
+        api_url=api_url,
         producer=False,
-        status="no_producers",
+        consumer=False,
     )

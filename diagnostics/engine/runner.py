@@ -1,15 +1,11 @@
 from diagnostics.engine.diagnostics import browser
 from diagnostics.engine.diagnostics import go2rtc
+from diagnostics.engine.diagnostics import go2rtc_api
 
 
 def run_diagnostics(camera, browser_reachable):
     """
     Run all applicable diagnostics for a camera.
-
-    The runner is responsible only for orchestration.
-
-    Each diagnostic module is responsible for performing one diagnostic
-    and returning a DiagnosticResult.
 
     Returns:
         list[DiagnosticResult]
@@ -25,30 +21,43 @@ def run_diagnostics(camera, browser_reachable):
     results.append(browser_result)
 
     #
-    # If the browser cannot reach go2rtc, there is no point
-    # in executing additional diagnostics.
+    # Can Django reach the configured go2rtc api?
+    #
+    api_result = go2rtc_api.run(camera)
+
+    results.append(api_result)
+
+    #
+    # If Django cannot reach go2rtc, there is no point
+    # in executing stream diagnostics.
+    #
+    if api_result.status != "reachable":
+
+        return results
+
+    #
+    # If the browser cannot reach go2rtc, we've learned
+    # something valuable:
+    #
+    #   Browser ❌
+    #   Django  ✅
+    #
+    # This strongly suggests a client-side networking issue,
+    # so there is no point querying stream health.
     #
     if browser_result.status != "reachable":
 
         return results
 
     #
-    # go2rtc connectivity.
+    # Stream diagnostic.
     #
     go2rtc_result = go2rtc.run(camera)
 
     results.append(go2rtc_result)
 
     #
-    # Future diagnostics will be conditionally executed here.
-    #
-    # Example:
-    #
-    # if go2rtc_result.status == "camera_timeout":
-    #     results.append(rtsp.run(camera))
-    #
-    # if go2rtc_result.status == "camera_unreachable":
-    #     results.append(ping.run(camera))
+    # Future diagnostics...
     #
 
     return results

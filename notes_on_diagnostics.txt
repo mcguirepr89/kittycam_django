@@ -1,0 +1,24 @@
+1. Identify a failure condition we want to diagnose.
+
+2. Determine what system has the information:
+      - Django?
+      - go2rtc?
+      - camera?
+      - network?
+      - host?
+
+3. If external:
+      Create diagnostics/services/<system>.py
+
+4. Create diagnostics/engine/diagnostics/<diagnostic>.py
+      - call service if needed
+      - create DiagnosticResult
+
+5. Add execution logic to runner.py:
+      - when should this run?
+      - should anything else run afterward?
+
+6. Trigger the condition.
+      - verify logs
+      - verify DiagnosticResult
+      - verify JSON response
