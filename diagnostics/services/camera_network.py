@@ -14,13 +14,24 @@ def ping_camera(camera):
 
     camera_ip = camera.lan_ip
 
-    result = ping(
-        camera_ip,
-        count=PING_COUNT,
-        timeout=PING_TIMEOUT,
-        privileged=False,
-    )
+    try:
 
+        result = ping(
+            camera_ip,
+            count=PING_COUNT,
+            timeout=PING_TIMEOUT,
+            privileged=False,
+        )
+
+    except Exception as exc:
+
+        return service_result(
+            success=False,
+            status="diagnostic_failed",
+            message=str(exc),
+            camera_ip=camera_ip,
+        )
+    
     if result.is_alive:
 
         return service_result(
@@ -34,7 +45,7 @@ def ping_camera(camera):
         )
 
     return service_result(
-        success=False,
+        success=True,
         status="unreachable",
         message="Camera did not respond to ICMP.",
         camera_ip=camera_ip,

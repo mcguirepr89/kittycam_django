@@ -8,6 +8,9 @@ SUMMARIES = {
 
     "unreachable":
         "Django cannot PING the camera.",
+
+    "diagnostic_failed":
+    "The diagnostic could not be completed.",
 }
 
 

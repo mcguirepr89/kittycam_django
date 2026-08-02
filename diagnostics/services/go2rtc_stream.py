@@ -102,13 +102,23 @@ def get_stream_snapshot(camera):
     except URLError as exc:
 
         return service_result(
-            success=False,
+            success=True,
             status="go2rtc_unreachable",
             message=str(exc),
             api_url=api_url,
             producer_bytes=None,
         )
 
+    except Exception as exc:
+
+        return service_result(
+            success=False,
+            status="diagnostic_failed",
+            message=str(exc),
+            api_url=api_url,
+            producer_bytes=None,
+        )
+    
     try:
 
         payload = json.loads(raw_body)
@@ -120,23 +130,35 @@ def get_stream_snapshot(camera):
             raw_body,
         )
 
-    producers = payload.get("producers", [])
+    try:
 
-    if not producers:
+        producers = payload.get("producers", [])
+
+        if not producers:
+
+            return service_result(
+                success=True,
+                status="no_producer",
+                message="go2rtc has no active producer.",
+                api_url=api_url,
+                producer_bytes=None,
+            )
+
+        producer = producers[0]
 
         return service_result(
             success=True,
-            status="no_producer",
-            message="go2rtc has no active producer.",
+            status="snapshot",
+            api_url=api_url,
+            producer_bytes=producer.get("bytes_recv"),
+        )
+
+    except Exception as exc:
+
+        return service_result(
+            success=False,
+            status="diagnostic_failed",
+            message=str(exc),
             api_url=api_url,
             producer_bytes=None,
         )
-
-    producer = producers[0]
-
-    return service_result(
-        success=True,
-        status="snapshot",
-        api_url=api_url,
-        producer_bytes=producer.get("bytes_recv"),
-    )

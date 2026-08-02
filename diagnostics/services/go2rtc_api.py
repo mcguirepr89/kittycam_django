@@ -46,8 +46,17 @@ def check_api(camera):
     except (HTTPError, URLError, TimeoutError) as exc:
 
         return service_result(
-            success=False,
+            success=True,
             status="unreachable",
             message=str(exc),
             api_url=api_url,
         )
+
+    except Exception as exc:
+
+        return service_result(
+            success=False,
+            status="diagnostic_failed",
+            message=str(exc),
+            api_url=api_url,
+        )    

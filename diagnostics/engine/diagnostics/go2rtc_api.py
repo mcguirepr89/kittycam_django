@@ -8,6 +8,9 @@ SUMMARIES = {
 
     "unreachable":
         "Django cannot reach the go2rtc API.",
+
+    "diagnostic_failed":
+    "The diagnostic could not be completed.",
 }
 
 

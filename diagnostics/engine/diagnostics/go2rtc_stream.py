@@ -38,6 +38,9 @@ SUMMARIES = {
 
     "snapshot":
         "Unable to determine stream health.",
+
+    "diagnostic_failed":
+    "The diagnostic could not be completed.",
 }
 
 
@@ -130,7 +133,7 @@ def run(camera):
 
     return DiagnosticResult(
         name="go2rtc_stream",
-        success=False,
+        success=True,
         status="producer_stalled",
         summary=SUMMARIES["producer_stalled"],
         details=(
