@@ -1,6 +1,7 @@
 from diagnostics.engine.diagnostics import browser
 from diagnostics.engine.diagnostics import go2rtc_stream
 from diagnostics.engine.diagnostics import go2rtc_api
+from diagnostics.engine.diagnostics import camera_network
 
 
 def run_diagnostics(camera, browser_reachable):
@@ -52,12 +53,16 @@ def run_diagnostics(camera, browser_reachable):
     #
     # Stream diagnostic.
     #
-    go2rtc_stream_result = go2rtc_stream.run(camera)
 
-    results.append(go2rtc_stream_result)
+    stream_result = go2rtc_stream.run(camera)
 
-    #
-    # Future diagnostics...
-    #
+    results.append(stream_result)
+
+    if stream_result.status == "healthy":
+        return results
+
+    camera_network_result = camera_network.run(camera)
+
+    results.append(camera_network_result)
 
     return results

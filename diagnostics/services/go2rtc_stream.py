@@ -21,14 +21,6 @@ ERROR_PATTERNS = {
 def _build_api_url(viewer_url):
     """
     Convert a go2rtc viewer URL into its corresponding API endpoint.
-
-    Example:
-
-        https://kittycam.internal/stream.html?src=kittycam
-
-    becomes:
-
-        https://kittycam.internal/api/streams?src=kittycam&video=all&audio=all&microphone
     """
 
     parsed = urlparse(viewer_url)
@@ -62,8 +54,7 @@ def _classify_text_response(api_url, text):
                 status=status,
                 message=text,
                 api_url=api_url,
-                producer=False,
-                consumer=False,
+                producer_bytes=None,
             )
 
     return service_result(
@@ -71,33 +62,31 @@ def _classify_text_response(api_url, text):
         status="go2rtc_error",
         message=text,
         api_url=api_url,
-        producer=False,
-        consumer=False,
+        producer_bytes=None,
     )
 
 
-def get_stream_status(camera):
+def get_stream_snapshot(camera):
     """
-    Query go2rtc for the current status of a stream.
+    Retrieve a single snapshot of the stream state from go2rtc.
+
+    This function intentionally does not determine stream health.
+    It only reports the current state.
     """
 
     api_url = _build_api_url(camera.viewer_url)
 
-    #
-    # Retrieve response from go2rtc.
-    #
     try:
 
         with urlopen(api_url, timeout=REQUEST_TIMEOUT) as response:
+
             raw_body = response.read().decode("utf-8")
 
     except HTTPError as exc:
 
-        body = exc.read().decode("utf-8")
-
         return _classify_text_response(
             api_url,
-            body,
+            exc.read().decode("utf-8"),
         )
 
     except TimeoutError:
@@ -107,8 +96,7 @@ def get_stream_status(camera):
             status="camera_timeout",
             message="Timed out waiting for go2rtc stream.",
             api_url=api_url,
-            producer=False,
-            consumer=False,
+            producer_bytes=None,
         )
 
     except URLError as exc:
@@ -118,13 +106,9 @@ def get_stream_status(camera):
             status="go2rtc_unreachable",
             message=str(exc),
             api_url=api_url,
-            producer=False,
-            consumer=False,
+            producer_bytes=None,
         )
 
-    #
-    # Parse JSON.
-    #
     try:
 
         payload = json.loads(raw_body)
@@ -137,32 +121,22 @@ def get_stream_status(camera):
         )
 
     producers = payload.get("producers", [])
-    consumers = payload.get("consumers", [])
 
-    if producers and consumers:
-
-        return service_result(
-            success=True,
-            status="healthy",
-            api_url=api_url,
-            producer=True,
-            consumer=True,
-        )
-
-    if producers:
+    if not producers:
 
         return service_result(
             success=True,
-            status="producer_present_but_no_consumer",
+            status="no_producer",
+            message="go2rtc has no active producer.",
             api_url=api_url,
-            producer=True,
-            consumer=False,
+            producer_bytes=None,
         )
+
+    producer = producers[0]
 
     return service_result(
         success=True,
-        status="no_consumers",
+        status="snapshot",
         api_url=api_url,
-        producer=False,
-        consumer=False,
+        producer_bytes=producer.get("bytes_recv"),
     )

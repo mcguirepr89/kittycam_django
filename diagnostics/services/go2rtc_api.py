@@ -5,7 +5,7 @@ from urllib.request import urlopen
 from diagnostics.services import service_result
 
 
-REQUEST_TIMEOUT = 5
+REQUEST_TIMEOUT = 7
 
 
 def _build_api_url(viewer_url):
