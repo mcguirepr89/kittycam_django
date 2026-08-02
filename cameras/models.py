@@ -32,7 +32,7 @@ class Camera(models.Model):
 
     rtsp_password = EncryptedCharField(
         max_length=250,
-        help_text="RTSP password (to be encrypted in a future version).",
+        help_text="RTSP password.",
     )
 
     rtsp_path = models.CharField(
