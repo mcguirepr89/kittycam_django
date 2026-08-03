@@ -6,13 +6,18 @@
 <div class="max-w-6xl mx-auto px-0 sm:px-4 py-4 sm:py-8">
 
     <!-- Top Status Header Banner -->
-    <div class=" flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 px-4 sm:px-0 border-b border-slate-100 ">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 px-4 sm:px-0 border-b border-slate-100">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">The Teeny and Root Toot Stream</h1>
-            <p class="text-sm text-slate-500 mt-1">Watch Teeny sleep or lick her butt.</p>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+                The Teeny and Root Toot Stream
+            </h1>
+
+            <p class="text-sm text-slate-500 mt-1">
+                Watch Teeny sleep or lick her butt.
+            </p>
         </div>
-        
     </div>
+
     {% if cameras %}
 
         {% for camera in cameras %}
@@ -28,19 +33,26 @@
                     </h2>
                 </div>
 
-                <div class="flex items-center self-start sm:self-center">
+            </div>
 
-                    {% if camera.enabled %}
-                        <span class="flex items-center px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-semibold rounded-full border border-emerald-200">
-                            <span class="w-2 h-2 mr-2 bg-emerald-500 rounded-full animate-pulse"></span>
-                            Camera Status: Online
-                        </span>
-                    {% else %}
-                        <span class="flex items-center px-3 py-1 bg-rose-50 text-rose-700 text-xs font-semibold rounded-full border border-rose-200">
-                            <span class="w-2 h-2 mr-2 bg-rose-500 rounded-full"></span>
-                            Camera Status: Offline
-                        </span>
-                    {% endif %}
+            <!-- Diagnosis -->
+            <div
+                id="camera-diagnosis-{{ camera.id }}"
+                class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+
+                <div
+                    id="camera-diagnosis-headline-{{ camera.id }}"
+                    class="font-semibold text-amber-900">
+
+                    Checking camera...
+
+                </div>
+
+                <div
+                    id="camera-diagnosis-message-{{ camera.id }}"
+                    class="text-sm text-amber-700 mt-1">
+
+                    Running diagnostics...
 
                 </div>
 
@@ -84,7 +96,9 @@
 
         <div class="mt-8 aspect-video w-full flex flex-col items-center justify-center text-center p-8 bg-slate-950 text-slate-400 rounded-xl">
 
-            <div class="text-4xl mb-3">🚫</div>
+            <div class="text-4xl mb-3">
+                🚫
+            </div>
 
             <h3 class="text-base font-semibold text-slate-200">
                 No active cameras
@@ -102,59 +116,185 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
+
+    function renderDiagnosis(cameraId, diagnosis) {
+
+        const panel = document.getElementById(
+            `camera-diagnosis-${cameraId}`
+        );
+
+        const headline = document.getElementById(
+            `camera-diagnosis-headline-${cameraId}`
+        );
+
+        const message = document.getElementById(
+            `camera-diagnosis-message-${cameraId}`
+        );
+
+        headline.textContent = diagnosis.headline;
+        message.textContent = diagnosis.message;
+
+        panel.className = "mb-4 rounded-lg border p-4";
+
+        switch (diagnosis.severity) {
+
+            case "success":
+
+                panel.classList.add(
+                    "border-emerald-200",
+                    "bg-emerald-50"
+                );
+
+                headline.className =
+                    "font-semibold text-emerald-900";
+
+                message.className =
+                    "text-sm text-emerald-700 mt-1";
+
+                break;
+
+            case "warning":
+
+                panel.classList.add(
+                    "border-amber-200",
+                    "bg-amber-50"
+                );
+
+                headline.className =
+                    "font-semibold text-amber-900";
+
+                message.className =
+                    "text-sm text-amber-700 mt-1";
+
+                break;
+
+            default:
+
+                panel.classList.add(
+                    "border-rose-200",
+                    "bg-rose-50"
+                );
+
+                headline.className =
+                    "font-semibold text-rose-900";
+
+                message.className =
+                    "text-sm text-rose-700 mt-1";
+        }
+    }
+
     async function reportBrowserStatus(viewer, reachable) {
+
         try {
-            const response = await fetch("/diagnostics/start/", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-CSRFToken": "{{ csrf_token }}"
-                },
-                body: JSON.stringify({
-                    camera_id: viewer.dataset.cameraId,
-                    go2rtc_reachable: reachable,
-                }),
-            });
+
+            const response = await fetch(
+                "/diagnostics/start/",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({
+                        camera_id: viewer.dataset.cameraId,
+                        go2rtc_reachable: reachable,
+                    }),
+                }
+            );
+
             const result = await response.json();
-            console.log("Diagnostics response:", result);
+
+            console.log(
+                "Diagnostics response:",
+                result
+            );
+
+            renderDiagnosis(
+                viewer.dataset.cameraId,
+                result.diagnosis
+            );
+
         } catch (err) {
+
             console.error(
                 "Failed to report browser status to Django.",
                 err
             );
+
+            renderDiagnosis(
+                viewer.dataset.cameraId,
+                {
+                    severity: "error",
+                    headline: "Diagnostics Failed",
+                    message:
+                        "Unable to contact the diagnostics service.",
+                }
+            );
         }
     }
+
     async function canReachGo2RTC(viewer) {
+
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
+
+        const timeout = setTimeout(
+            () => controller.abort(),
+            3000
+        );
+
         try {
-            await fetch(viewer.src, {
-                method: "GET",
-                mode: "no-cors",
-                signal: controller.signal,
-            });
+
+            await fetch(
+                viewer.src,
+                {
+                    method: "GET",
+                    mode: "no-cors",
+                    signal: controller.signal,
+                }
+            );
+
             clearTimeout(timeout);
+
             console.log(
                 `✓ Camera ${viewer.dataset.cameraId}: Browser can reach go2rtc.`
             );
+
             return true;
+
         } catch (err) {
+
             clearTimeout(timeout);
+
             console.error(
                 `✗ Camera ${viewer.dataset.cameraId}: Browser cannot reach go2rtc.`,
                 err
             );
+
             return false;
         }
     }
-    const viewers = document.querySelectorAll("iframe[data-camera-id]");
+
+    const viewers =
+        document.querySelectorAll(
+            "iframe[data-camera-id]"
+        );
+
     for (const viewer of viewers) {
-        const reachable = await canReachGo2RTC(viewer);
-        await reportBrowserStatus(viewer, reachable);
+
+        const reachable =
+            await canReachGo2RTC(viewer);
+
+        await reportBrowserStatus(
+            viewer,
+            reachable
+        );
+
         if (!reachable) {
+
             viewer.style.display = "none";
         }
     }
+
 });
 </script>
 

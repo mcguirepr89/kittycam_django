@@ -5,6 +5,7 @@ from django.views.decorators.http import require_POST
 
 from cameras.models import Camera
 from diagnostics.engine import run_diagnostics
+from diagnostics.summarize import summarize
 
 
 @require_POST
@@ -39,13 +40,32 @@ def start_diagnostics(request):
             status=404,
         )
 
+    #
+    # Execute diagnostics.
+    #
     results = run_diagnostics(
         camera=camera,
         browser_reachable=browser_reachable,
     )
 
+    #
+    # Build a user-facing diagnosis.
+    #
+    diagnosis = summarize(results)
+
+    #
+    # Development logging.
+    #
     print("=== Diagnostics Request ===")
     print(f"Camera: {camera.name}")
+    print()
+
+    print("Diagnosis")
+    print(f"  Healthy : {diagnosis.healthy}")
+    print(f"  Severity: {diagnosis.severity}")
+    print(f"  Headline: {diagnosis.headline}")
+    print(f"  Message : {diagnosis.message}")
+    print()
 
     for result in results:
 
@@ -60,12 +80,15 @@ def start_diagnostics(request):
         if result.metadata:
             print(f"  Metadata: {result.metadata}")
 
+        print()
+
     print("===========================")
 
     return JsonResponse(
         {
             "success": True,
             "camera": camera.name,
+            "diagnosis": diagnosis.to_dict(),
             "results": [
                 result.to_dict()
                 for result in results
