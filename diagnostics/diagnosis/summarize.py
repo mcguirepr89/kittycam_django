@@ -19,7 +19,7 @@ def summarize(results):
 
     evidence = Evidence.from_results(results)
 
-    if _is_healthy(evidence):
+    if evidence.is_healthy():
 
         return Diagnosis(
             healthy=True,
@@ -39,21 +39,3 @@ def summarize(results):
         ),
         diagnostics=results,
     )
-
-
-def _is_healthy(evidence: Evidence):
-    """
-    Determine whether every diagnostic reports a healthy status.
-
-    DiagnosticResult.success is intentionally ignored.
-    That field indicates whether the diagnostic itself completed,
-    not whether the system being diagnosed is healthy.
-    """
-
-    for result in evidence.all_results():
-
-        if result.status not in HEALTHY_STATUSES:
-
-            return False
-
-    return True
