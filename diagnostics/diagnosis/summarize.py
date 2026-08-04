@@ -1,9 +1,7 @@
-from diagnostics.diagnosis import Diagnosis
+from diagnostics.diagnosis.diagnosis import Diagnosis
+from diagnostics.diagnosis.evidence import Evidence
 
 
-#
-# Statuses that represent a healthy system.
-#
 HEALTHY_STATUSES = {
     "reachable",
     "healthy",
@@ -14,12 +12,14 @@ def summarize(results):
     """
     Convert DiagnosticResults into a user-facing Diagnosis.
 
-    This first implementation intentionally keeps the logic
-    simple. More sophisticated troubleshooting rules will
-    be added over time.
+    The current implementation simply distinguishes between
+    healthy and unhealthy systems. Future versions will use
+    rule-based diagnosis built on the Evidence object.
     """
 
-    if _is_healthy(results):
+    evidence = Evidence.from_results(results)
+
+    if _is_healthy(evidence):
 
         return Diagnosis(
             healthy=True,
@@ -29,9 +29,6 @@ def summarize(results):
             diagnostics=results,
         )
 
-    #
-    # Something is wrong.
-    #
     return Diagnosis(
         healthy=False,
         severity="error",
@@ -44,16 +41,16 @@ def summarize(results):
     )
 
 
-def _is_healthy(results):
+def _is_healthy(evidence: Evidence):
     """
-    Determine whether all diagnostics indicate a healthy system.
+    Determine whether every diagnostic reports a healthy status.
 
-    Note that DiagnosticResult.success is intentionally ignored.
+    DiagnosticResult.success is intentionally ignored.
     That field indicates whether the diagnostic itself completed,
     not whether the system being diagnosed is healthy.
     """
 
-    for result in results:
+    for result in evidence.all_results():
 
         if result.status not in HEALTHY_STATUSES:
 

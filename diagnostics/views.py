@@ -5,7 +5,7 @@ from django.views.decorators.http import require_POST
 
 from cameras.models import Camera
 from diagnostics.engine import run_diagnostics
-from diagnostics.summarize import summarize
+from diagnostics.diagnosis.summarize import summarize
 
 
 @require_POST
