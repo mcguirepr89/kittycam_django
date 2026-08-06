@@ -1,5 +1,5 @@
 from diagnostics.engine import DiagnosticResult
-from diagnostics.services.camera_network import ping_camera
+from diagnostics.services.camera_network import camera_network
 
 
 SUMMARIES = {
@@ -19,10 +19,10 @@ def run(camera):
     Run the camera PING diagnostic.
     """
 
-    result = ping_camera(camera)
+    result = camera_network(camera)
 
     return DiagnosticResult(
-        name="ping_camera",
+        name="camera_network",
         success=result["success"],
         status=result["status"],
         summary=SUMMARIES.get(

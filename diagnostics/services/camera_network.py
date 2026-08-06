@@ -7,7 +7,7 @@ PING_COUNT = 2
 PING_TIMEOUT = 1
 
 
-def ping_camera(camera):
+def camera_network(camera):
     """
     Determine whether the Django host can reach the camera via ICMP.
     """

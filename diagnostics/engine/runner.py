@@ -1,7 +1,7 @@
 from diagnostics.engine.diagnostics import browser
-from diagnostics.engine.diagnostics import go2rtc_stream
-from diagnostics.engine.diagnostics import go2rtc_api
 from diagnostics.engine.diagnostics import camera_network
+from diagnostics.engine.diagnostics import go2rtc_api
+from diagnostics.engine.diagnostics import go2rtc_stream
 
 
 def run_diagnostics(camera, browser_reachable):
@@ -15,54 +15,53 @@ def run_diagnostics(camera, browser_reachable):
     results = []
 
     #
-    # Browser connectivity.
+    # 1. Browser reachability.
     #
     browser_result = browser.run(browser_reachable)
-
     results.append(browser_result)
 
     #
-    # Can Django reach the configured go2rtc_stream api?
+    # 2. Can Django reach go2rtc?
     #
     api_result = go2rtc_api.run(camera)
-
     results.append(api_result)
 
     #
-    # If Django cannot reach go2rtc_stream, there is no point
-    # in executing stream diagnostics.
+    # If Django cannot reach go2rtc there is no point
+    # attempting stream diagnostics.
     #
     if api_result.status != "reachable":
-
         return results
 
     #
-    # If the browser cannot reach go2rtc_stream, we've learned
-    # something valuable:
+    # If the browser cannot reach go2rtc but Django can,
+    # we've already learned something valuable:
     #
     #   Browser ❌
     #   Django  ✅
     #
-    # This strongly suggests a client-side networking issue,
-    # so there is no point querying stream health.
+    # That's enough evidence for the diagnosis layer.
     #
     if browser_result.status != "reachable":
-
         return results
 
     #
-    # Stream diagnostic.
+    # 3. Stream health.
     #
-
     stream_result = go2rtc_stream.run(camera)
-
     results.append(stream_result)
 
+    #
+    # Healthy stream means we're finished.
+    #
     if stream_result.status == "healthy":
         return results
 
-    camera_network_result = camera_network.run(camera)
-
-    results.append(camera_network_result)
+    #
+    # 4. If the stream is unhealthy, determine whether the
+    # camera itself is reachable.
+    #
+    network_result = camera_network.run(camera)
+    results.append(network_result)
 
     return results
