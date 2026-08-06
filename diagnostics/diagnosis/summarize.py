@@ -11,15 +11,11 @@ def summarize(results):
 
     for rule in RULES:
 
-        diagnosis = rule.diagnose(evidence)
+        diagnosis = rule(evidence)
 
         if diagnosis is not None:
             return diagnosis
 
-    #
-    # This should never happen because the final rule always
-    # returns a Diagnosis.
-    #
     raise RuntimeError(
         "No diagnosis rule matched the available evidence."
     )
