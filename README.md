@@ -64,7 +64,7 @@ The goal is not to claim absolute security—no system can—but rather to signi
 
 # Recommended Directory Layout
 
-The project intentionally separates executable code from configuration, application data, and logs.
+The project intentionally separates executable code from configuration and application data.
 
 ```
 /srv/kittycam/
@@ -78,8 +78,6 @@ The project intentionally separates executable code from configuration, applicat
 ├── db.sqlite3
 ├── media/
 └── static/
-
-/var/log/kittycam/
 ```
 
 This organization closely follows the Linux Filesystem Hierarchy Standard (FHS).
@@ -90,7 +88,6 @@ This organization closely follows the Linux Filesystem Hierarchy Standard (FHS).
 | `/srv/kittycam/venv` | Python virtual environment     |
 | `/etc/kittycam`      | Configuration and secrets      |
 | `/var/lib/kittycam`  | Mutable application data       |
-| `/var/log/kittycam`  | Application logs               |
 
 Separating these concerns makes upgrades, backups, and system administration considerably simpler while preventing accidental modification of application code by runtime processes.
 
@@ -116,12 +113,10 @@ Create the required directories:
 sudo mkdir -p /srv/kittycam
 sudo mkdir -p /etc/kittycam
 sudo mkdir -p /var/lib/kittycam
-sudo mkdir -p /var/log/kittycam
 
 sudo chown -R kittycam:kittycam \
     /srv/kittycam \
     /var/lib/kittycam \
-    /var/log/kittycam
 ```
 
 Running as a dedicated service account limits the privileges available to the application and keeps ownership of application files independent from any particular administrator.
