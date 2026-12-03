@@ -11,6 +11,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # No system packages needed: Pillow and cryptography ship manylinux wheels (incl. aarch64).
 # The slim image has no compiler, so a pip step that tries to build from source fails loudly.
 
+# Install system CA certificates
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Trust the private Caddy CA
+COPY go2rtc-caddy-root.crt \
+    /usr/local/share/ca-certificates/go2rtc-caddy-root.crt
+
+RUN update-ca-certificates
+
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
