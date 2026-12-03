@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-DATA_DIR = Path("/var/lib/kittycam")
+DATA_DIR = Path(os.environ.get("DATA_DIR", "/var/lib/kittycam"))
 
 load_dotenv("/etc/kittycam/.env")
 

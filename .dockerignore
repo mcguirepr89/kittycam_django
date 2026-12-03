@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.*
+**/__pycache__
+*.pyc
+*.sqlite3
+*.db
+venv
+.venv
+# Tailwind input only; the built CSS is committed under static/
+static_src
+notes_on_diagnostics.txt
