@@ -46,7 +46,7 @@ INSTALLED_APPS = [
     'accounts',
     'cameras',
     'dashboard',
-    'diagnostics',
+    #'diagnostics',
 ]
 
 MIDDLEWARE = [
